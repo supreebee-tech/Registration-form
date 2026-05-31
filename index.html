@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ฟอร์มลงทะเบียน · Bee Laoshi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&family=Noto+Serif+SC:wght@700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans Thai',sans-serif;background:#f0ece4;padding:16px;color:#3a2e1a;}
+.app{max-width:680px;margin:0 auto;}
+.controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.ctrl-btn{background:linear-gradient(135deg,#a13456,#c14b6e);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:transform 0.15s,opacity 0.15s;}
+.ctrl-btn:hover{opacity:0.92;transform:scale(0.97);}
+.ctrl-btn.secondary{background:#fffdf7;color:#7a5c2e;border:1px solid rgba(180,140,60,0.35);}
+.save-status{font-size:11px;color:#2e7d32;font-weight:600;}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px;}
+.tab{flex-shrink:0;background:#fffdf7;border:1px solid rgba(180,140,60,0.25);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;color:#7a5c2e;cursor:pointer;white-space:nowrap;}
+.tab.active{background:linear-gradient(135deg,#a13456,#c14b6e);color:#fff;border-color:transparent;}
+.tab .x{margin-left:6px;color:#e88;}
+.tab.active .x{color:#ffd0d0;}
+.form-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid rgba(180,140,60,0.3);box-shadow:0 4px 20px rgba(122,31,61,0.07);}
+.fc-header{background:linear-gradient(135deg,#a13456,#c14b6e);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;position:relative;}
+.fc-header::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,120,0.25),transparent 70%);}
+.fch-title{font-size:17px;font-weight:900;color:#fff;letter-spacing:0.3px;}
+.fch-sub{font-size:10px;color:rgba(255,235,200,0.85);letter-spacing:1px;margin-top:2px;}
+.fch-logo{text-align:right;}
+.fch-brand{font-size:13px;font-weight:900;color:#ffe7a8;}
+.fch-cn{font-family:'Noto Serif SC',serif;font-size:11px;color:rgba(255,231,168,0.75);letter-spacing:2px;}
+.fc-body{padding:0;}
+.row{display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid #f0e8d8;}
+.row:last-child{border-bottom:none;}
+.row-label{background:#faf6ee;padding:11px 14px;font-size:12px;font-weight:700;color:#3a2e1a;display:flex;align-items:center;border-right:1px solid #f0e8d8;}
+.row-label small{font-weight:400;color:#9b8a6e;font-size:10px;}
+.row-value{padding:6px 10px;display:flex;align-items:center;gap:6px;}
+.row-value input,.row-value select{width:100%;border:none;background:transparent;font-family:inherit;font-size:13px;color:#3a2e1a;padding:5px 4px;border-radius:6px;}
+.row-value input:focus,.row-value select:focus{outline:none;background:#fffbf0;box-shadow:0 0 0 1px rgba(193,75,110,0.4);}
+.row-value input::placeholder{color:#c4b8a0;}
+.section-bar{background:linear-gradient(90deg,#a13456,#c14b6e);padding:8px 14px;font-size:10px;font-weight:700;color:#ffe7a8;letter-spacing:1px;}
+.row.highlight .row-label{background:#fdf0d8;}
+/* editable dates - Word-like */
+.dates-edit{width:100%;min-height:32px;font-family:inherit;font-size:13px;color:#3a2e1a;padding:6px 8px;border-radius:6px;line-height:1.7;}
+.dates-edit:focus{outline:none;background:#fffbf0;box-shadow:0 0 0 1px rgba(193,75,110,0.4);}
+.dates-edit:empty:before{content:attr(data-placeholder);color:#c4b8a0;}
+/* mini toolbar */
+.date-toolbar{display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;}
+.tb-btn{font-size:11px;font-weight:600;border:1px solid rgba(180,140,60,0.35);background:#fffdf7;border-radius:6px;padding:4px 9px;cursor:pointer;color:#7a5c2e;transition:all 0.12s;}
+.tb-btn:hover{background:#fdf0d8;}
+.tb-btn.red{color:#c0392b;border-color:rgba(192,57,43,0.4);}
+.tb-btn.red:hover{background:#fbe9e7;}
+.tb-hint{font-size:10px;color:#b0a48e;}
+.fc-footer{padding:10px 14px;background:#faf6ee;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #c14b6e;}
+.fcf-note{font-size:10px;color:#9b8a6e;}
+.fcf-note b{color:#3a2e1a;}
+.fcf-contact{font-size:10px;color:#a13456;font-weight:600;}
+.hint{text-align:center;font-size:11px;color:#9b8a6e;margin-top:12px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="controls" id="controls">
+    <button class="ctrl-btn" onclick="addStudent()">+ นักเรียนใหม่</button>
+    <button class="ctrl-btn secondary" onclick="saveCurrent()">💾 บันทึก</button>
+    <button class="ctrl-btn secondary" onclick="toggleCapture()">📸 โหมดแคป</button>
+    <span class="save-status" id="status"></span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+
+  <div id="captureBar" style="display:none;margin-bottom:14px;">
+    <button class="ctrl-btn" onclick="toggleCapture()">✏️ กลับไปแก้ไข</button>
+    <span style="font-size:11px;color:#9b8a6e;margin-left:8px;">โหมดแคป: แคปการ์ดด้านล่างส่งนักเรียนได้เลย</span>
+  </div>
+
+  <div class="form-card" id="capture">
+    <div class="fc-header">
+      <div class="fch-left">
+        <div class="fch-title">ฟอร์มลงทะเบียนนักเรียน</div>
+        <div class="fch-sub">STUDENT REGISTRATION FORM</div>
+      </div>
+      <div class="fch-logo">
+        <div class="fch-brand">✦ BEE LAOSHI</div>
+        <div class="fch-cn">中文 · 报名表</div>
+      </div>
+    </div>
+
+    <div class="fc-body" id="formBody">
+      <div class="section-bar">รายละเอียดคอร์ส · COURSE DETAILS</div>
+
+      <div class="row"><div class="row-label">ชื่อเล่น</div>
+        <div class="row-value"><input id="f-nick" placeholder="ชื่อเล่น"></div></div>
+      <div class="row"><div class="row-label">เบอร์โทร</div>
+        <div class="row-value"><input id="f-phone" placeholder="08x-xxx-xxxx"></div></div>
+      <div class="row highlight"><div class="row-label">รูปแบบเรียน</div>
+        <div class="row-value">
+          <select id="f-type" onchange="toggleGroup()">
+            <option value="1on1">1 on 1</option>
+            <option value="group">เรียนกลุ่ม (Group)</option>
+          </select>
+        </div></div>
+      <div class="row highlight" id="groupRow" style="display:none;"><div class="row-label">จำนวนคนในกลุ่ม</div>
+        <div class="row-value"><input id="f-groupnum" placeholder="เช่น 2 คน, 3 คน"></div></div>
+      <div class="row"><div class="row-label">จำนวนครั้ง</div>
+        <div class="row-value"><input id="f-sessions" placeholder="เช่น 10 ครั้ง / 60 นาที"></div></div>
+      <div class="row"><div class="row-label">คอร์สที่เรียน</div>
+        <div class="row-value">
+          <select id="f-course">
+            <option value="ภาษาจีนสื่อสาร">ภาษาจีนสื่อสาร</option>
+            <option value="เตรียมสอบ HSK">เตรียมสอบ HSK</option>
+            <option value="ภาษาจีนธุรกิจ">ภาษาจีนธุรกิจ</option>
+          </select>
+        </div></div>
+      <div class="row"><div class="row-label">เวลาเรียน</div>
+        <div class="row-value"><input id="f-time" placeholder="เช่น จ., พ. 20:00-21:00"></div></div>
+      <div class="row"><div class="row-label">วันที่เรียน</div>
+        <div class="row-value">
+          <div style="width:100%;">
+            <div class="dates-edit" id="f-dates" contenteditable="true" data-placeholder="พิมพ์วันที่เรียน เช่น Jun 1, 2, 3, 4..."></div>
+            <div class="date-toolbar" id="dateToolbar">
+              <button class="tb-btn red" onmousedown="event.preventDefault()" onclick="markRed()">🔴 ทำสีแดง</button>
+              <button class="tb-btn" onmousedown="event.preventDefault()" onclick="markNormal()">↺ สีปกติ</button>
+              <span class="tb-hint">ลากเลือกวันที่ต้องการ แล้วกดปุ่ม</span>
+            </div>
+          </div>
+        </div></div>
+      <div class="row"><div class="row-label">ผู้สอน</div>
+        <div class="row-value"><input id="f-teacher" value="บีเหล่าซือ" placeholder="ชื่อผู้สอน"></div></div>
+      <div class="row"><div class="row-label">หมายเหตุ</div>
+        <div class="row-value"><input id="f-remark" placeholder="บันทึกเพิ่มเติม..."></div></div>
+    </div>
+
+    <div class="fc-footer">
+      <div class="fcf-note"><b>หมายเหตุ:</b> นักเรียน / ผู้สอน บันทึกร่วมกัน</div>
+      <div class="fcf-contact">Line: bbee_spr · เรียนผ่าน VooV</div>
+    </div>
+  </div>
+
+  <p class="hint" id="bottomHint">
+    💡 กรอกข้อมูลแล้วระบบบันทึกอัตโนมัติ · เปิดมาครั้งหน้าข้อมูลยังอยู่<br>
+    วันที่เรียน: ลากเลือกวันที่เรียนไปแล้ว → กด "🔴 ทำสีแดง" · แคปส่งนักเรียนได้เลย
+  </p>
+</div>
+
+<script>
+const FIELDS=['nick','phone','type','groupnum','sessions','course','time','teacher','remark'];
+let students=[];
+let activeId=null;
+
+function toggleGroup(){
+  const t=document.getElementById('f-type').value;
+  document.getElementById('groupRow').style.display=t==='group'?'grid':'none';
+}
+
+let captureMode=false;
+function toggleCapture(){
+  captureMode=!captureMode;
+  document.getElementById('controls').style.display=captureMode?'none':'flex';
+  document.getElementById('tabs').style.display=captureMode?'none':'flex';
+  document.getElementById('captureBar').style.display=captureMode?'block':'none';
+  document.getElementById('dateToolbar').style.display=captureMode?'none':'flex';
+  document.getElementById('bottomHint').style.display=captureMode?'none':'block';
+  // make dates non-editable in capture mode so cursor doesn't show
+  document.getElementById('f-dates').setAttribute('contenteditable',captureMode?'false':'true');
+}
+
+function markRed(){
+  applyColor('#c0392b',false);
+}
+function markNormal(){
+  applyColor('#3a2e1a',false);
+}
+function applyColor(color,bold){
+  const sel=window.getSelection();
+  if(!sel||sel.rangeCount===0||sel.isCollapsed){
+    alert('ลากเลือกวันที่ก่อนนะคะ แล้วค่อยกดปุ่ม');
+    return;
+  }
+  const range=sel.getRangeAt(0);
+  const span=document.createElement('span');
+  span.style.color=color;
+  span.style.fontWeight=bold?'800':'400';
+  try{
+    span.appendChild(range.extractContents());
+    range.insertNode(span);
+    sel.removeAllRanges();
+  }catch(e){}
+  saveCurrentSilent();
+}
+
+function readForm(){
+  const o={};
+  FIELDS.forEach(f=>{const el=document.getElementById('f-'+f);if(el)o[f]=el.value;});
+  o.datesHtml=document.getElementById('f-dates').innerHTML;
+  return o;
+}
+function writeForm(data){
+  FIELDS.forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value=data[f]||'';});
+  if(!data.teacher)document.getElementById('f-teacher').value='บีเหล่าซือ';
+  document.getElementById('f-dates').innerHTML=data.datesHtml||'';
+  toggleGroup();
+}
+function clearForm(){
+  FIELDS.forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});
+  document.getElementById('f-teacher').value='บีเหล่าซือ';
+  document.getElementById('f-type').value='1on1';
+  document.getElementById('f-dates').innerHTML='';
+  toggleGroup();
+}
+async function tryGet(k){try{const r=await window.storage.get(k);return r&&r.value?r.value:null;}catch(e){return null;}}
+async function trySet(k,v){try{const r=await window.storage.set(k,v);return !!r;}catch(e){return false;}}
+async function tryDel(k){try{await window.storage.delete(k);}catch(e){}}
+async function tryList(p){try{const r=await window.storage.list(p);return r&&r.keys?r.keys:[];}catch(e){return [];}}
+
+async function loadData(){
+  const keys=await tryList('reg4:');
+  if(keys.length){
+    const arr=[];
+    for(const k of keys){const v=await tryGet(k);if(v){try{arr.push(JSON.parse(v));}catch(e){}}}
+    students=arr.sort((a,b)=>a.created-b.created);
+    if(students.length){activeId=students[0].id;writeForm(students[0].data);}
+  }
+  renderTabs();
+}
+function saveCurrentSilent(){
+  if(activeId){const st=students.find(s=>s.id===activeId);if(st){st.data=readForm();trySet('reg4:'+st.id,JSON.stringify(st));}}
+}
+function addStudent(){
+  if(activeId){const cur=students.find(s=>s.id===activeId);if(cur)cur.data=readForm();}
+  const id='r'+Date.now();
+  const st={id,created:Date.now(),data:{teacher:'บีเหล่าซือ',type:'1on1'}};
+  students.push(st);activeId=id;clearForm();
+  trySet('reg4:'+id,JSON.stringify(st));renderTabs();
+}
+async function saveCurrent(){
+  if(!activeId){const id='r'+Date.now();students.push({id,created:Date.now(),data:readForm()});activeId=id;}
+  else{const st=students.find(s=>s.id===activeId);if(st)st.data=readForm();}
+  const st=students.find(s=>s.id===activeId);
+  const ok=await trySet('reg4:'+st.id,JSON.stringify(st));
+  renderTabs();
+  const status=document.getElementById('status');
+  if(ok){status.style.color='#2e7d32';status.textContent='✓ บันทึกแล้ว';}
+  else{status.style.color='#c47a00';status.textContent='✓ บันทึกชั่วคราว';}
+  setTimeout(()=>status.textContent='',1800);
+}
+async function removeStudent(id,ev){
+  if(ev){ev.stopPropagation();ev.preventDefault();}
+  let ok=true;
+  try{ ok=window.confirm('ลบนักเรียนคนนี้?'); }catch(e){ ok=true; }
+  if(!ok)return;
+  // remove from memory first
+  students=students.filter(s=>s.id!==id);
+  // remove from storage
+  await tryDel('reg4:'+id);
+  await tryDel('reg3:'+id);await tryDel('reg2:'+id);await tryDel('student:'+id);
+  if(activeId===id){
+    if(students.length){activeId=students[0].id;writeForm(students[0].data);}
+    else{activeId=null;clearForm();}
+  }
+  renderTabs();
+}
+function switchTo(id){
+  if(activeId){const cur=students.find(s=>s.id===activeId);if(cur){cur.data=readForm();trySet('reg4:'+cur.id,JSON.stringify(cur));}}
+  activeId=id;
+  const st=students.find(s=>s.id===id);
+  if(st)writeForm(st.data);
+  renderTabs();
+}
+function renderTabs(){
+  const tabs=document.getElementById('tabs');
+  if(!students.length){tabs.innerHTML='<span style="font-size:11px;color:#9b8a6e;padding:6px;">ยังไม่มีนักเรียน · กด "นักเรียนใหม่"</span>';return;}
+  tabs.innerHTML=students.map(s=>{
+    const nm=(s.data&&(s.data.nick||s.data.phone))||'ยังไม่มีชื่อ';
+    return `<div class="tab ${s.id===activeId?'active':''}" data-id="${s.id}">${nm}<span class="x" data-del="${s.id}">✕</span></div>`;
+  }).join('');
+}
+// event delegation for tabs + delete
+document.getElementById('tabs').addEventListener('click',function(e){
+  const delId=e.target.getAttribute&&e.target.getAttribute('data-del');
+  if(delId){ e.stopPropagation(); removeStudent(delId,e); return; }
+  const tab=e.target.closest('.tab');
+  if(tab){ const id=tab.getAttribute('data-id'); if(id) switchTo(id); }
+});
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id&&e.target.id.startsWith('f-')){
+    if(activeId){const st=students.find(s=>s.id===activeId);if(st){st.data=readForm();trySet('reg4:'+st.id,JSON.stringify(st));renderTabs();}}
+  }
+});
+document.getElementById('f-dates').addEventListener('blur',saveCurrentSilent);
+loadData();
+</script>
+</body>
+</html>
